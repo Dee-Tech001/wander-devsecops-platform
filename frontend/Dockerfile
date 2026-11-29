@@ -4,7 +4,7 @@ WORKDIR /app/frontend
 
 COPY package*.json ./
 RUN npm ci
-
+RUN npm run test
 COPY . .
 
 # Default to relative /api so Nginx proxies to backend; override via --build-arg if needed
