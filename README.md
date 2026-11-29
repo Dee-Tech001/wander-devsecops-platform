@@ -1,4 +1,4 @@
-# Wanderlust DevSecOps Platform
+# Wander DevSecOps Platform
 
 A full-stack application and DevSecOps delivery demo: React/TypeScript frontend, Express API, Kubernetes manifests, and a Jenkins security/deployment pipeline. Jenkins is hosted on an AWS EC2 instance. The Kubernetes target cluster's hosting provider is not specified in the repository.
 
