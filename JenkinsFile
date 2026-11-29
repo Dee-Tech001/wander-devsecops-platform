@@ -1,0 +1,53 @@
+pipeline {
+    agent any
+
+    environment {
+        SONAR_HOME = tool 'sonar' // Must match an exact tool name in Manage Jenkins -> Tools
+        SONAR_PROJECT_KEY = 'oswapdevops-sec'
+        SONAR_PROJECT_NAME = 'oswapdevops-sec'
+        NVD_API_KEY = credentials('nvd-api-key')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    credentialsId: 'oswap',
+                    url: 'https://github.com/Dee-Tech001/oswapdevops-sec'
+            }
+        }
+
+        stage('SonarQube Quality Analysis') {
+            steps {
+                withSonarQubeEnv('sonar') {
+                    sh "$SONAR_HOME/bin/sonar-scanner -Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.projectName=${SONAR_PROJECT_NAME}"
+                }
+            }
+        }
+
+        stage('OWASP Dependency Check') {
+            steps {
+                 dependencyCheck additionalArguments: "--scan ./ --nvdApiKey ${NVD_API_KEY} --format XML --out dependency-check-report.xml",
+                 odcInstallation: 'owasp'
+                dependencyCheckPublisher pattern: '**/dependency-check-report.xml'
+            }
+        }
+        stage ('Sonar Quality Gate Scan'){
+            steps {
+                timeout(time: 2, unit: 'MINUTES'){
+                    waitForQualityGate abortPipeline: false
+                }
+            }
+        }
+        stage('Trivy File System Scan') {
+            steps {
+                sh "trivy fs --format table -o  trivy-fs-report.html ."
+            }
+        }
+        stage ('Deploy using Docker compose'){
+            steps{
+                sh "kubectl apply -k k8s/overlays/dev"
+            }
+        }
+    }
+}
