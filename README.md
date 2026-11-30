@@ -4,7 +4,7 @@ A full-stack application and DevSecOps delivery demo: React/TypeScript frontend,
 
 
 
-### What the current pipeline does—and does not do
+### What the current pipeline does and does not do
 
 The checked-in `JenkinsFile` checks out the repository, runs SonarQube analysis, OWASP Dependency-Check, waits for the quality gate, runs Trivy filesystem scanning, and applies the development Kustomize overlay. The quality-gate step is configured with `abortPipeline: false`.
 
